@@ -42,7 +42,7 @@
     {
       "id": "efas-2026-popup",
       "title": "EFAS 2026 - Encontro Fraterno Auta de Souza",
-      "active": true,
+      "active": false,
       "type": "popup",
       "startDate": "2026-08-15T00:00:00-03:00",
       "expirationDate": "2026-09-13T23:59:59-03:00",
@@ -60,7 +60,7 @@
     {
       "id": "efas-2026-banner",
       "title": "Banner Topo - EFAS 2026",
-      "active": true,
+      "active": false,
       "type": "banner",
       "startDate": "2026-08-15T00:00:00-03:00",
       "expirationDate": "2026-09-13T23:59:59-03:00",

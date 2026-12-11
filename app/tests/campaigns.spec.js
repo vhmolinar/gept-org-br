@@ -2,32 +2,21 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Gerenciador de Campanhas e Pop-up/Banner', () => {
 
-  test('deve carregar o pop-up do EFAS e exibi-lo na Home Page', async ({ page }) => {
-    // Acessa a Home Page onde a campanha tipo popup deve ser exibida
+  test('não deve exibir as campanhas desativadas do EFAS na Home Page', async ({ page }) => {
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
 
-    // Aguarda o pop-up ser exibido
-    const popup = page.locator('#promo-popup');
-    await expect(popup).toBeVisible({ timeout: 5000 });
+    // Pop-up e banner do EFAS estão desativados no campaigns.json
+    await expect(page.locator('#promo-popup')).toBeHidden();
+    await expect(page.locator('#campaign-banner')).toBeHidden();
 
-    // Verifica o título e elementos do pop-up
-    await expect(page.locator('#popup-content')).toBeVisible();
-    await expect(page.locator('#popup-content')).toContainText('EFAS 2026');
-    await expect(page.locator('#popup-image')).toHaveAttribute('src', '/images/efas/efas-2026-cartaz.jpeg');
-    await expect(page.locator('#popup-link')).toHaveAttribute('href', '/efas');
-    await expect(page.locator('#popup-cta')).toContainText('Faça sua inscrição');
-    await expect(page.locator('#campaign-banner')).toBeVisible();
-    await expect(page.locator('#campaign-banner-text')).toContainText('EFAS 2026');
+    // O EFAS não deve mais ocupar o carrossel da Home Page
+    await expect(page.getByTestId('efas-carousel-slide')).toHaveCount(0);
 
-    // Clica no botão de fechar e verifica se oculta
-    const closeBtn = page.locator('#popup-close');
-    await closeBtn.click();
-    await expect(popup).toBeHidden();
-
-    // O EFAS também deve ocupar a primeira posição do carrossel.
-    const efasSlide = page.getByTestId('efas-carousel-slide');
-    await expect(efasSlide).toHaveClass(/opacity-100/);
-    await expect(efasSlide.getByRole('link', { name: /Conheça o evento/ })).toHaveAttribute('href', '/efas');
+    // A primeira posição do carrossel passa a ser a campanha de cursos
+    const firstSlide = page.locator('.carousel-slide').first();
+    await expect(firstSlide).toHaveClass(/opacity-100/);
+    await expect(firstSlide).toContainText('Conheça o Espiritismo');
   });
 
   test('não deve exibir o pop-up quando a campanha estiver expirada', async ({ page }) => {

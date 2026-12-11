@@ -48,23 +48,28 @@ test.describe('Landing page do EFAS', () => {
     }
   });
 
-  test('destaca EFAS no menu e mantém Tratamento Espiritual em Atividades', async ({ page }) => {
+  test('substitui o destaque do EFAS pelo CTA de Tratamento Espiritual no menu', async ({ page }) => {
     await page.goto('/efas');
 
     const desktopNav = page.locator('header nav').first();
-    await expect(desktopNav.getByRole('link', { name: 'Encontro Fraterno', exact: true })).toBeVisible();
-    await expect(desktopNav.getByRole('link', { name: 'Encontro Fraterno', exact: true })).toHaveAttribute('href', '/efas');
-    await expect(desktopNav.locator('a[href="/tratamento-espiritual"]')).toHaveText('Tratamento Espiritual');
+    await expect(desktopNav.getByRole('link', { name: 'Encontro Fraterno', exact: true })).toHaveCount(0);
+
+    const treatmentCta = desktopNav.locator(':scope > a[href="/tratamento-espiritual"]');
+    await expect(treatmentCta).toHaveText('Tratamento Espiritual');
+    await expect(desktopNav.locator('a[href="/tratamento-espiritual"]')).toHaveCount(2);
   });
 
-  test('oferece EFAS e Tratamento Espiritual no menu móvel', async ({ page }) => {
+  test('substitui o destaque do EFAS pelo CTA de Tratamento Espiritual no menu móvel', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/efas');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
 
     const mobileNav = page.locator('#mobile-menu');
     await expect(mobileNav).toBeVisible();
-    await expect(mobileNav.getByRole('link', { name: 'Encontro Fraterno', exact: true })).toBeVisible();
-    await expect(mobileNav.getByRole('link', { name: 'Tratamento Espiritual' })).toBeVisible();
+    await expect(mobileNav.getByRole('link', { name: 'Encontro Fraterno', exact: true })).toHaveCount(0);
+
+    const treatmentCta = mobileNav.locator(':scope > nav > div:last-child > a[href="/tratamento-espiritual"]');
+    await expect(treatmentCta).toBeVisible();
+    await expect(treatmentCta).toHaveText('Tratamento Espiritual');
   });
 });
